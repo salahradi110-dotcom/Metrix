@@ -191,11 +191,12 @@ draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 </script>
-  <!-- إضافة الأعياد: بداية -->
+<!-- إضافة الأعياد: بداية -->
 <style>
 #hdCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998}
 #hdBar{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:8px;align-items:center;direction:rtl;font:14px system-ui,sans-serif}
-#hdBar span,#hdBar button{background:#14121c;color:#fff;border:1px solid #8fd3ff66;border-radius:20px;padding:8px 12px;font:inherit}
+#hdBar span,#hdBtn{background:#14121c;color:#fff;border:1px solid #8fd3ff66;border-radius:20px;padding:8px 12px;font:inherit}
+#hdBtn{width:34px;height:34px;padding:0;border-radius:50%;opacity:.7}
 @media print{#hdCanvas,#hdBar{display:none!important}}
 </style>
 <canvas id="hdCanvas" aria-hidden="true"></canvas>
@@ -209,24 +210,40 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
       b=document.getElementById('hdBtn'),flakes=[],on=true,id;
   try{on=localStorage.getItem('hdSnow')!=='off'}catch(e){}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)on=false;
-  function size(){c.width=innerWidth;c.height=innerHeight}
+  var W,H,t0=0,dot=document.createElement('canvas'),d=dot.getContext('2d');
+  dot.width=dot.height=32;
+  var g=d.createRadialGradient(16,16,0,16,16,16);
+  g.addColorStop(0,'rgba(255,255,255,1)');
+  g.addColorStop(.4,'rgba(230,242,255,.8)');
+  g.addColorStop(1,'rgba(230,242,255,0)');
+  d.fillStyle=g;d.fillRect(0,0,32,32);
+  function size(){
+    var k=devicePixelRatio||1;W=innerWidth;H=innerHeight;
+    c.width=W*k;c.height=H*k;x.setTransform(k,0,0,k,0,0);
+  }
   size();addEventListener('resize',size);
-  for(var i=0;i<60;i++)flakes.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,s:.0007+Math.random()*.0015});
-  function draw(){
-    x.clearRect(0,0,c.width,c.height);
-    x.fillStyle='rgba(200,230,255,.8)';
+  for(var i=0;i<130;i++){
+    var z=Math.pow(Math.random(),2);
+    flakes.push({x:Math.random()*2000,y:Math.random()*2000,z:z,p:Math.random()*6.3,q:.5+Math.random()});
+  }
+  function draw(t){
+    t=t||performance.now();
+    var dt=Math.min((t-(t0||t))/1000,.05);t0=t;
+    var wind=Math.sin(t/4000)*18+Math.sin(t/1700)*8;
+    x.clearRect(0,0,W,H);
     flakes.forEach(function(f){
-      f.y=(f.y+f.s)%1;
-      x.beginPath();
-      x.arc(f.x*c.width+Math.sin(f.y*12+f.r)*12,f.y*c.height,f.r,0,7);
-      x.fill();
+      var r=2+f.z*9;
+      f.y=(f.y+(25+f.z*75)*dt)%(H+20);
+      f.x=(f.x+(wind*(.3+f.z)+Math.sin(t/900*f.q+f.p)*14)*dt+W+20)%(W+20);
+      x.globalAlpha=.35+f.z*.55;
+      x.drawImage(dot,f.x-10-r/2,f.y-10-r/2,r,r);
     });
     id=requestAnimationFrame(draw);
   }
   function apply(){
-    cancelAnimationFrame(id);
+    cancelAnimationFrame(id);t0=0;
     if(on)draw();else x.clearRect(0,0,c.width,c.height);
-    b.textContent=on?'❄️ إيقاف الثلج':'❄️ تشغيل الثلج';
+    b.textContent=on?'❄️':'🚫';b.setAttribute('aria-label',on?'إيقاف الثلج':'تشغيل الثلج');
   }
   b.onclick=function(){on=!on;try{localStorage.setItem('hdSnow',on?'on':'off')}catch(e){}apply()};
   apply();
@@ -234,6 +251,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 })();
 </script>
 <!-- إضافة الأعياد: نهاية -->
+
 
 </body>
 </html>
