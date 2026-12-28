@@ -191,5 +191,49 @@ draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 </script>
+  <!-- إضافة الأعياد: بداية -->
+<style>
+#hdCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998}
+#hdBar{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:8px;align-items:center;direction:rtl;font:14px system-ui,sans-serif}
+#hdBar span,#hdBar button{background:#14121c;color:#fff;border:1px solid #8fd3ff66;border-radius:20px;padding:8px 12px;font:inherit}
+@media print{#hdCanvas,#hdBar{display:none!important}}
+</style>
+<canvas id="hdCanvas" aria-hidden="true"></canvas>
+<div id="hdBar">
+  <button id="hdBtn" type="button"></button>
+  <span id="hdMsg">🎄 ميلاد مجيد وسنة 2027 سعيدة</span>
+</div>
+<script>
+(function(){
+  var c=document.getElementById('hdCanvas'),x=c.getContext('2d'),
+      b=document.getElementById('hdBtn'),flakes=[],on=true,id;
+  try{on=localStorage.getItem('hdSnow')!=='off'}catch(e){}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)on=false;
+  function size(){c.width=innerWidth;c.height=innerHeight}
+  size();addEventListener('resize',size);
+  for(var i=0;i<60;i++)flakes.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,s:.0007+Math.random()*.0015});
+  function draw(){
+    x.clearRect(0,0,c.width,c.height);
+    x.fillStyle='rgba(200,230,255,.8)';
+    flakes.forEach(function(f){
+      f.y=(f.y+f.s)%1;
+      x.beginPath();
+      x.arc(f.x*c.width+Math.sin(f.y*12+f.r)*12,f.y*c.height,f.r,0,7);
+      x.fill();
+    });
+    id=requestAnimationFrame(draw);
+  }
+  function apply(){
+    cancelAnimationFrame(id);
+    if(on)draw();else x.clearRect(0,0,c.width,c.height);
+    b.textContent=on?'❄️ إيقاف الثلج':'❄️ تشغيل الثلج';
+  }
+  b.onclick=function(){on=!on;try{localStorage.setItem('hdSnow',on?'on':'off')}catch(e){}apply()};
+  apply();
+  setTimeout(function(){document.getElementById('hdMsg').remove()},8000);
+})();
+</script>
+<!-- إضافة الأعياد: نهاية -->
+
 </body>
 </html>
